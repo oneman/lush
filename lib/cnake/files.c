@@ -1,4 +1,19 @@
 #include <krad/io/dir.h>
+#include "sha256.c"
+
+static void hash(char *str, uint8_t *dat, size_t sz) {
+  static uint8_t h4sh[32];
+  static char str3[3];
+  static SHA256_CTX ctx;
+  sha256_init(&ctx);
+  sha256_update(&ctx, dat, sz);
+  sha256_final(&ctx, h4sh);
+  for (int i = 0; i < 32; i++) {
+    snprintf(str3, 3, "%02x", h4sh[i]);
+    str[i * 2] = str3[0];
+    str[(i * 2) + 1] = str3[1];
+  }
+}
 
 int file_scan(char *path, size_t sz) {
   uint8_t *data;
@@ -26,10 +41,11 @@ int file_scan(char *path, size_t sz) {
   }
   data = kr_file2_get_data(file);
   if (data && !kr_file2_get_info(file, &info)) {
-    printf("%s\n", path);
+    static char hashstr[64];
+    hash(hashstr, data, info.sz);
+    printf("%0*lu %*s  %*s\n", 13, info.sz, 64, hashstr, sz, path);
     data_scan(data, info.sz);
   }
-  printf("\n\n");
   return kr_file_set_destroy(fs);
 }
 
@@ -49,16 +65,20 @@ int path_scan(char *path, size_t sz) {
   return ret;
 }
 
-int home_scan() {
-  kr_dir_create("/home/demo/1");
-  char *h = "/home/demo/selected";
-  if (!kr_dir_exists(h)) h = "/home";
-  return path_scan(h, strlen(h));
-}
-
 int cwd_scan() {
   static char cwd_path[4096];
   char *cwd = getcwd(cwd_path, sizeof(cwd_path));
   if (!cwd) exit(1);
   return path_scan(cwd, strlen(cwd));
+}
+
+int cnacs() {
+  char *cdr = "/c";
+  if (kr_dir_exists(cdr)) return path_scan(cdr, strlen(cdr));
+  return cwd_scan();
+}
+
+void cnapi() {
+  write(1, "kthxbay\n", 8);
+  exit(0);
 }

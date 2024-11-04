@@ -23,11 +23,7 @@ size_t byte_scan(u8 *dat, size_t sz) {
 }
 
 size_t data_scan(u8 *dat, size_t sz) {
-  if (sz > 1000 * 1000) {
-    printf("%lu.%lum\n",  sz/1000000, (sz % 1000000) / 1000);
-  } else {
-    if (sz < 1000) printf("%lubytes\n", sz);
-    if (sz >= 1000) printf("%luk\n",  sz/1000);
-  }
+  /* canceled! */
+  return 0;
   return byte_scan(dat, sz);
 }

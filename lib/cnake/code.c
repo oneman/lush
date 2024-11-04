@@ -22,13 +22,12 @@ typedef struct {
 
 #include "key.c"
 #include "code2.c"
-#include "win.c"
 #include "nato.c"
 
 void cnake(void) {
   for (;;) {
-    cwd_scan();
-    exit(0);
+    cnacs();
+    cnapi();
   }
   exit(0);
 }
