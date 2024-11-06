@@ -9293,7 +9293,7 @@ const struct_info meta_info[] = {
       },
       {
         .name = "path",
-        .arr = 512,
+        .arr = 4096,
         .arr_notnull = 0,
         .len_def = "",
         .ptr = 0,
@@ -9303,7 +9303,7 @@ const struct_info meta_info[] = {
         .type = 1,
         .type_info = {
           .char_info = {
-            .max = 511,
+            .max = 4095,
             .notnull = 0
           }
         }

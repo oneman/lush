@@ -12,7 +12,7 @@ typedef enum {
 typedef struct {
   kr_file_access_mode access_mode;
   uint16_t len;
-  char path[512];
+  char path[4096];
   uint64_t sz;
   uint64_t wrote;
   int remote_fs;

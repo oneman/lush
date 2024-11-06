@@ -334,7 +334,7 @@ kr_file2 *kr_file2_create(kr_file_set *fs, char *path, size_t len, size_t sz) {
   file->info.remote_fs = 0;
   fs_info(file);
   file->pages = file->info.sz / KRPGSZ;
-  if (!file->pages || file->pages % KRPGSZ) file->pages++;
+  if (!file->pages || file->info.sz % KRPGSZ) file->pages++;
   file->data = mmap(NULL, file->pages * KRPGSZ, prot, mflags, file->fd, 0);
   if (file->data == MAP_FAILED) {
     printke("File: mmap %s", strerror(errno));
