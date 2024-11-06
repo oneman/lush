@@ -280,7 +280,7 @@ kr_file2 *kr_file2_open(kr_file_set *fs, char *path, size_t len) {
   fs_info(file);
   if ((file->info.sz > 0) && ((file->st.st_mode & S_IFREG) == S_IFREG)) {
     file->pages = file->info.sz / KRPGSZ;
-    if (!file->pages || file->pages % KRPGSZ) file->pages++;
+    if (!file->pages || file->info.sz % KRPGSZ) file->pages++;
     file->data = mmap(NULL, file->pages * KRPGSZ, prot, mflags, file->fd, 0);
     if (file->data == MAP_FAILED) {
       err = errno;
