@@ -10,3 +10,6 @@
 [submodule "doc/sat_code"]
 	path = doc/sat_code
 	url = https://github.com/Bill-Gray/sat_code
+[submodule "bitstream"]
+	path = bitstream
+	url = https://code.videolan.org/videolan/bitstream.git

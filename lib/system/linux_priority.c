@@ -12,7 +12,7 @@
 #define SCHED_ISO 4
 #define SCHED_IDLE 5
 
-struct sched_attr {
+struct olden_sched_attr {
   uint32_t size;
   uint32_t sched_policy;
   uint64_t sched_flags;
@@ -26,7 +26,7 @@ struct sched_attr {
   uint64_t sched_period;
 };
 
-static int
+/*static int
 sched_setattr(pid_t pid, const struct sched_attr *attr, unsigned int flags)
 {
   return syscall(SYS_sched_setattr, pid, attr, flags);
@@ -37,7 +37,7 @@ sched_getattr(pid_t pid, const struct sched_attr *attr, unsigned int size,
  unsigned int flags)
 {
   return syscall(SYS_sched_getattr, pid, attr, size, flags);
-}
+}*/
 
 /* I/O Priority */
 

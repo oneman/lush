@@ -31,7 +31,7 @@
 #include <krad/radio/client.h>
 
 #include "font.c"
-#include "doc.c"
+/*#include "doc.c"*/
 #include <cairo/cairo.h>
 #include "pix.c"
 #include "text.c"
@@ -53,9 +53,4 @@ typedef struct {
 #include "data.c"
 #include "files.c"
 
-void superuser() {
-  if (setreuid(0, 0) + setregid(0, 0)) {
-    fprintf(stderr, "FAIL: need be superuser\n");
-    exit(1);
-  }
-}
+int su() { return setreuid(0, 0) + setregid(0, 0); }

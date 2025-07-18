@@ -9,3 +9,6 @@ vid_restart
 quirt
 quit
 fraglimit 26
+playdemo
+playdemo usajapan
+quit

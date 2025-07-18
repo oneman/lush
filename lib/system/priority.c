@@ -113,6 +113,8 @@ static void kr_caps_get() {
 }
 
 void kr_priority_debug(pid_t tid) {
+  return;
+} /*
   int ret;
   int which;
   int who;
@@ -150,13 +152,15 @@ void kr_priority_debug(pid_t tid) {
         class = IOPRIO_CLASS_BE;
     }
     //class_name = kr_ioprio_class[class];
-    /*printk("sched: [ policy: '%s' nice: '%d' priority: '%d' ]"
+    printk("sched: [ policy: '%s' nice: '%d' priority: '%d' ]"
      " ioprio: [ class: '%s', prio: '%d' ]",  sched_policy_name,
-     attr.sched_nice, attr.sched_priority, class_name, ioprio);*/
+     attr.sched_nice, attr.sched_priority, class_name, ioprio);
   }
-}
+}*/
 
 int kr_priority_set(kr_priority priority) {
+  return 1;
+}/*
   int ret;
   int fail;
   int ioprio_val;
@@ -173,6 +177,7 @@ int kr_priority_set(kr_priority priority) {
   attr.sched_policy = prio->policy;
   attr.sched_nice = prio->nice;
   attr.sched_priority = prio->rt_priority;
+  exit(1);
   ret = sched_setattr(0, &attr, 0);
   if (ret == -1) {
     fail = errno;
@@ -192,4 +197,4 @@ int kr_priority_set(kr_priority priority) {
     if (caps_level == KR_CAPS_UNKNOWN) kr_caps_get();
   }
   return 0;
-}
+}*/

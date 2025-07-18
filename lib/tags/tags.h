@@ -20,7 +20,7 @@ struct kr_tags {
 };
 
 void kr_tags_destroy(kr_tags *tags);
-kr_tags *kr_tags_create();
+kr_tags *kr_tags_create(char *item);
 
 void kr_tags_set_set_tag_callback(kr_tags *tags, void *pointer,
  void (*set_tag_callback)( void *, char *, char *, char *, int));

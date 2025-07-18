@@ -55,7 +55,7 @@ AC_CHECK_LIB(cap, cap_get_proc)
 AC_CHECK_LIB(z, deflate)
 AC_CHECK_LIB(mp3lame, lame_init)
 
-PKG_CHECK_MODULES([WLROOTS], [wlroots])
+PKG_CHECK_MODULES([WLROOTS], [wlroots-0.19])
 PKG_CHECK_MODULES([QUVI], [libquvi-0.9])
 PKG_CHECK_MODULES([OPUS], [opus])
 PKG_CHECK_MODULES([VORBIS], [vorbis,vorbisenc])
@@ -137,7 +137,7 @@ AC_PROG_CXX
 AC_CONFIG_FILES([Makefile lib/Makefile daemon/Makefile clients/Makefile
                  tests/Makefile tools/code/analysis/gather_structs/Makefile
                  tools/code/gen/bootstrap/Makefile tools/code/gen/Makefile
-                 tools/code/gen/tests/Makefile tools/Makefile demo/Makefile])
+                 tools/code/gen/tests/Makefile tools/Makefile])
 
 AC_OUTPUT
 
