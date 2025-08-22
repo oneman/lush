@@ -297,7 +297,7 @@ static int serve_header(kr_xfer_path *xf) {
   } else if (info->type == KR_SERVE_INDEX) {
     hdr.key = "Content-Type";
     hdr.key_len = strlen(hdr.key);
-    hdr.value = "text/html";
+    hdr.value = "text/html; charset=UTF-8";
     hdr.value_len = strlen(hdr.value);
     kr_http_response_add_header(&res, &hdr);
     kr_http_response_transfer_chunked(&res);

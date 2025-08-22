@@ -566,7 +566,7 @@ int kr_xfer_headers(kr_xfer_path *path) {
   }
   kr_path_parse(addr, req->req_line.path, path_len);
   if (meth == KR_HTTP_GET && !kr_path_steps(addr)) {
-    char *def_path = "/rack/index.html";
+    char *def_path = "/metasystem.lol/index.html";
     kr_path_parse(addr, def_path, strlen(def_path));
   }
   path->server = find_server(xfer, meth, addr);

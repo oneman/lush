@@ -249,19 +249,19 @@ char *mime_to_ext(char *mime) {
 char *ext_to_mime(char *ext) {
   if (!ext) return NULL;
   if (!strncmp(ext, "html", 4)) {
-    return "text/html";
+    return "text/html; charset=UTF-8";
   }
   if (!strncmp(ext, "htm", 3)) {
-    return "text/html";
+    return "text/html; charset=UTF-8";
   }
   if (!strncmp(ext, "shtml", 5)) {
-    return "text/html";
+    return "text/html; charset=UTF-8";
   }
   if (!strncmp(ext, "css", 3)) {
-    return "text/css";
+    return "text/css; charset=UTF-8";
   }
   if (!strncmp(ext, "xml", 3)) {
-    return "text/xml";
+    return "text/xml; charset=UTF-8";
   }
   if (!strncmp(ext, "gif", 3)) {
     return "image/gif";
@@ -273,7 +273,7 @@ char *ext_to_mime(char *ext) {
     return "image/jpeg";
   }
   if (!strncmp(ext, "js", 2)) {
-    return "application/javascript";
+    return "application/javascript; charset=UTF-8";
   }
   if (!strncmp(ext, "atom", 4)) {
     return "application/atom+xml";
@@ -285,7 +285,7 @@ char *ext_to_mime(char *ext) {
     return "text/mathml";
   }
   if (!strncmp(ext, "txt", 3)) {
-    return "text/plain";
+    return "text/plain; charset=UTF-8";
   }
   if (!strncmp(ext, "jad", 3)) {
     return "text/vnd.sun.j2me.app-descriptor";
@@ -318,7 +318,7 @@ char *ext_to_mime(char *ext) {
     return "image/x-ms-bmp";
   }
   if (!strncmp(ext, "svg", 3)) {
-    return "image/svg+xml";
+    return "image/svg+xml; charset=UTF-8";
   }
   if (!strncmp(ext, "svgz", 4)) {
     return "image/svg+xml";
@@ -339,7 +339,7 @@ char *ext_to_mime(char *ext) {
     return "application/java-archive";
   }
   if (!strncmp(ext, "json", 4)) {
-    return "application/json";
+    return "application/json; charset=UTF-8";
   }
   if (!strncmp(ext, "hqx", 3)) {
     return "application/mac-binhex40";
@@ -444,7 +444,7 @@ char *ext_to_mime(char *ext) {
     return "application/x-xpinstall";
   }
   if (!strncmp(ext, "xhtml", 5)) {
-    return "application/xhtml+xml";
+    return "application/xhtml+xml; charset=UTF-8";
   }
   if (!strncmp(ext, "xspf", 4)) {
     return "application/xspf+xml";
