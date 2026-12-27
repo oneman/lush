@@ -95,7 +95,9 @@ static int link_destroy(kr_xpdr_path *path) {
   int ret;
   int r;
   ret = 0;
-  if (path->mode == KR_AUDIO_IN || path->mode == KR_VIDEO_IN) {
+  /* Audio adapters call into the mixer port, so they always stop first */
+  if (path->mode == KR_AUDIO_IN || path->mode == KR_AUDIO_OUT
+   || path->mode == KR_VIDEO_IN) {
     r = path->adapter_func->unlink(&path->link.adapter_path);
     if (r != 0) {
       printke("XPDR: Problem unlinking adapter path");
@@ -116,7 +118,7 @@ static int link_destroy(kr_xpdr_path *path) {
       ret += r;
     }
   }
-  if (path->mode == KR_AUDIO_OUT || path->mode == KR_VIDEO_OUT) {
+  if (path->mode == KR_VIDEO_OUT) {
     r = path->adapter_func->unlink(&path->link.adapter_path);
     if (r != 0) {
       printke("XPDR: Problem unlinking adapter path");
@@ -150,10 +152,18 @@ static int link_create(kr_xpdr_path *path, void *peer_user) {
       mp_setup.driver = 1;
       mp_setup.info.channels = path->info.jack_in.channels;
     }
+    if (path->info.type == KR_PIPEWIRE_IN) {
+      mp_setup.driver = 1;
+      mp_setup.info.channels = path->info.pipewire_in.channels;
+    }
+    if (path->info.type == KR_PIPEWIRE_OUT) {
+      mp_setup.driver = 1;
+      mp_setup.info.channels = path->info.pipewire_out.channels;
+    }
     path->link.mixer_port = kr_mixer_port(path->xpdr->mixer, &mp_setup);
     if (path->link.mixer_port == NULL) {
       printke("XPDR: Creating mixer port returned NULL");
-      ret += -1;
+      return -1;
     }
     path->link.adapter_path.user = (void *)path->link.mixer_port;
     path->link.adapter_path.fd = kr_mixer_port_fd(path->link.mixer_port);
@@ -173,7 +183,7 @@ static int link_create(kr_xpdr_path *path, void *peer_user) {
     path->link.compositor_port = kr_compositor_port(path->xpdr->compositor, &cp_setup);
     if (path->link.compositor_port == NULL) {
       printke("XPDR: Creating compositor port returned NULL");
-      ret += -1;
+      return -1;
     }
     path->link.adapter_path.user = (void *)path->link.compositor_port;
     path->link.adapter_path.fd = kr_compositor_port_fd(path->link.compositor_port);
@@ -184,6 +194,10 @@ static int link_create(kr_xpdr_path *path, void *peer_user) {
   if (r != 0) {
     printke("XPDR: Adapter create link problem");
     ret += r;
+    if ((path->mode == KR_AUDIO_IN || path->mode == KR_AUDIO_OUT)
+     && path->link.mixer_port != NULL) {
+      kr_mixer_remove(path->link.mixer_port);
+    }
   }
   printk("XPDR: link create done");
   return ret;

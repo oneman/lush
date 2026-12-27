@@ -120,6 +120,13 @@ radio_libkradradio_la_SOURCES += adapter/sw/jack/jack.c
 AM_CPPFLAGS += -DKR_USE_JACK
 endif
 
+if HAVE_PIPEWIRE
+radio_libkradradio_la_SOURCES += adapter/sw/pipewire/pipewire.c
+radio_libkradradio_la_CFLAGS += $(PIPEWIRE_CFLAGS)
+radio_libkradradio_la_LIBADD += $(PIPEWIRE_LIBS)
+AM_CPPFLAGS += -DKR_USE_PIPEWIRE
+endif
+
 if HAVE_XMMS2
 radio_libkradradio_la_SOURCES += xmms2/xmms2.c
 AM_CPPFLAGS += -DKR_XMMS2

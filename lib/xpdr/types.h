@@ -8,6 +8,7 @@
 #include <krad/adapter/sw/wayland/types.h>
 #include <krad/adapter/sw/x11/types.h>
 #include <krad/adapter/sw/aux/types.h>
+#include <krad/adapter/sw/pipewire/types.h>
 
 typedef struct kr_xpdr_path_info kr_xpdr_path_info;
 
@@ -19,6 +20,7 @@ typedef enum {
   KR_X11,
   KR_ALSA,
   KR_AUX,
+  KR_PIPEWIRE,
   KR_JACK_IN,
   KR_JACK_OUT,
   KR_WAYLAND_OUT,
@@ -32,6 +34,8 @@ typedef enum {
   KR_AUX_VIDEO_OUT,
   KR_AUX_AUDIO_IN,
   KR_AUX_AUDIO_OUT,
+  KR_PIPEWIRE_IN,
+  KR_PIPEWIRE_OUT,
 } kr_xpdr_type;
 
 struct kr_xpdr_path_info {
@@ -44,6 +48,7 @@ struct kr_xpdr_path_info {
     kr_x11_info x11;
     kr_alsa_info alsa;
     kr_aux_info aux;
+    kr_pipewire_info pipewire;
     kr_jack_path_info jack_in;
     kr_jack_path_info jack_out;
     kr_wayland_path_info wl_out;
@@ -57,6 +62,8 @@ struct kr_xpdr_path_info {
     kr_aux_path_info aux_video_out;
     kr_aux_path_info aux_audio_in;
     kr_aux_path_info aux_audio_out;
+    kr_pipewire_path_info pipewire_in;
+    kr_pipewire_path_info pipewire_out;
   };
 };
 

@@ -9,6 +9,7 @@
 #include <krad/adapter/hw/v4l2/types.h>
 #include <krad/adapter/sw/aux/types.h>
 #include <krad/adapter/sw/jack/types.h>
+#include <krad/adapter/sw/pipewire/types.h>
 #include <krad/adapter/sw/wayland/types.h>
 #include <krad/adapter/sw/x11/types.h>
 #include <krad/app/types.h>
@@ -67,6 +68,10 @@ enum kr_meta_info_type {
   KR_KR_JACK_PATH_STATE_META_INFO,
   KR_KR_JACK_INFO_META_INFO,
   KR_KR_JACK_PATH_INFO_META_INFO,
+  KR_KR_PIPEWIRE_DIRECTION_META_INFO,
+  KR_KR_PIPEWIRE_STATE_META_INFO,
+  KR_KR_PIPEWIRE_INFO_META_INFO,
+  KR_KR_PIPEWIRE_PATH_INFO_META_INFO,
   KR_KR_WAYLAND_STATE_META_INFO,
   KR_KR_WAYLAND_INFO_META_INFO,
   KR_KR_WAYLAND_PATH_INFO_META_INFO,
@@ -364,7 +369,7 @@ enum kr_meta_info_type {
 };
 
 enum kr_meta_info_last {
-  KR_META_INFO_LAST = 311
+  KR_META_INFO_LAST = 315
 };
 
 extern const struct_info meta_info[];

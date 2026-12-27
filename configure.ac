@@ -109,6 +109,10 @@ PKG_CHECK_MODULES([JACK],[jack],[jack=yes],[jack=no])
 AS_IF([test "$jack" = "yes"],[AC_DEFINE([HAVE_JACK],[1],[Use JACK])])
 AM_CONDITIONAL([HAVE_JACK],[test "$jack" = "yes"])
 
+PKG_CHECK_MODULES([PIPEWIRE],[libpipewire-0.3 >= 1.0.0],[pipewire=yes],[pipewire=no])
+AS_IF([test "$pipewire" = "yes"],[AC_DEFINE([HAVE_PIPEWIRE],[1],[Use PipeWire])])
+AM_CONDITIONAL([HAVE_PIPEWIRE],[test "$pipewire" = "yes"])
+
 PKG_CHECK_MODULES([NCURSES],[ncurses,panel,menu,form],[ncurses=yes],[ncurses=no])
 AS_IF([test "$ncurses" = "yes"],[AC_DEFINE([HAVE_NCURSES],[1],[Use NCURSES])])
 AM_CONDITIONAL([HAVE_NCURSES],[test "$ncurses" = "yes"])
@@ -162,6 +166,7 @@ AC_MSG_RESULT([
             gif: $gif
             gtk: $gtk
            JACK: $jack
+       PipeWire: $pipewire
         ncurses: $ncurses
       turbojpeg: $turbojpeg
         libudev: $libudev

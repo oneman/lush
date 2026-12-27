@@ -1127,7 +1127,7 @@ input {
   border-style: solid !important;
 }
 
-.creation_form select {
+.creation_form input[type=text], .creation_form select {
   background: transparent !important;
 }
 

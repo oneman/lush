@@ -3,7 +3,7 @@
 #include "generate.h"
 
 #define KR_AUDIO_GEN_NCHANNELS KR_STEREO
-#define KR_AUDIO_GEN_NFRAMES 1024
+#define KR_AUDIO_GEN_NFRAMES KR_MXR_PERIOD_MAX
 
 static int audio_process(int nframes, void *user) {
   int ret;

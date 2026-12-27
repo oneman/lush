@@ -18,6 +18,7 @@ function Maker(info_object) {
 <option value="form_create_path_decklink">Decklink</option>\
 <option value="form_create_path_wayland">Wayland Window</option>\
 <option value="form_create_path_jack">Jack</option>\
+<option value="form_create_path_pipewire">PipeWire</option>\
 </select>');
   $(this.sel).append('\
 <form class="creation_form" id="form_create_path_v4l2">\
@@ -301,6 +302,38 @@ Direction: <select id="direction" name="direction">\
       jack_crate.data.jack_out = tmp;
     }
     kr.send_json(JSON.stringify(jack_crate));
+  });
+
+  $(this.sel).append('\
+<form style="display:none" class="creation_form" id="form_create_path_pipewire">\
+<h1>Create PipeWire Path</h1>\
+Name:<input type="text" name="path_name" required><br>\
+Number Channels: <select name="num_channels">\
+<option value="1">1</option>\
+<option value="2" selected>2</option>\
+</select><br>\
+Direction: <select name="direction">\
+<option value="input" selected>INPUT</option>\
+<option value="output">OUTPUT</option>\
+</select>\
+<br>\
+<input type="submit" value="Create"/>\
+</form>');
+
+  $('#form_create_path_pipewire').submit(function( event ) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var path = {
+      name: form.path_name.value,
+      channels: parseInt(form.num_channels.value, 10),
+      direction: form.direction.value
+    };
+    kr.send_json(JSON.stringify({meth: "PUT", path: "/xpdr/PipeWire", meta: {},
+     data: {pipewire: {client_name: "krad radio"}}}));
+    var data = {};
+    data[path.direction == "input" ? "pipewire_in" : "pipewire_out"] = path;
+    kr.send_json(JSON.stringify({meth: "PUT",
+     path: "/xpdr/PipeWire/" + path.name, meta: {}, data: data}));
   });
 }
 

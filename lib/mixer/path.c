@@ -173,6 +173,8 @@ static int path_setup_check(mixer_path_setup *setup) {
     if (!setup->audio_user) return -4;
   }
   if (!setup->control_user) return -5;
+  if (setup->info->channels < 1
+   || setup->info->channels > KR_MXR_MAX_CHANNELS) return -7;
   if (0) if (path_info_check(setup->info)) return -6;
   return 0;
 }
@@ -324,7 +326,8 @@ int kr_mixer_remove(kr_mixer_path *path) {
     printke("mixer path remove called with null value");
     return -1;
   }
-  if (path_state_get(path) != KR_MXP_ACTIVE) {
+  if (path_state_get(path) != KR_MXP_ACTIVE
+   && path_state_get(path) != KR_MXP_READY) {
     printke("mixer path remove called with inactive path");
     return -1;
   }

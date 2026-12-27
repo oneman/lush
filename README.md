@@ -23,5 +23,11 @@ Run a station with the web rack at http://localhost:8080/rack/index.html:
 
     KRAD_WEB_ROOT=$PWD/web/rack KRAD_WEB_PORT=8080 daemon/krad_radio mystation
 
-It uses JACK for audio. On a PipeWire desktop put `pw-jack` in front of the
+Audio goes through PipeWire or JACK. PipeWire support is built when
+`libpipewire-0.3-dev` (1.0 or later) is installed. To add an input or output,
+open http://localhost:8080/rack/index.html#dev, go to CREATE and pick PipeWire.
+The ports appear under the node "krad radio"; connect them with `pw-link` or a
+patchbay. If PipeWire restarts, delete the adapter and create it again.
+
+The JACK adapter also works on a PipeWire desktop with `pw-jack` in front of the
 command. The web port listens on all interfaces and has no login.

@@ -4,6 +4,9 @@
 #ifdef KR_USE_JACK
 #include "sw/jack/jack.h"
 #endif
+#ifdef KR_USE_PIPEWIRE
+#include "sw/pipewire/pipewire.h"
+#endif
 #ifdef KR_USE_WAYLAND
 #include "sw/wayland/wayland.h"
 #endif
@@ -32,6 +35,7 @@ static const kr_xpdr_type adapter_path_adapter_type[] = {
   [KR_X11] = KR_X11,
   [KR_ALSA] = KR_ALSA,
   [KR_AUX] = KR_AUX,
+  [KR_PIPEWIRE] = KR_PIPEWIRE,
   [KR_JACK_IN] = KR_JACK,
   [KR_JACK_OUT] = KR_JACK,
   [KR_WAYLAND_OUT] = KR_WAYLAND,
@@ -45,6 +49,8 @@ static const kr_xpdr_type adapter_path_adapter_type[] = {
   [KR_AUX_VIDEO_OUT] = KR_AUX,
   [KR_AUX_AUDIO_IN] = KR_AUX,
   [KR_AUX_AUDIO_OUT] = KR_AUX,
+  [KR_PIPEWIRE_IN] = KR_PIPEWIRE,
+  [KR_PIPEWIRE_OUT] = KR_PIPEWIRE,
 };
 
 static const kr_xpdr_path_mode xpdr_type_modes[] = {
@@ -56,6 +62,7 @@ static const kr_xpdr_path_mode xpdr_type_modes[] = {
   [KR_X11] = KR_ADAPTER_CTX,
   [KR_ALSA] = KR_ADAPTER_CTX,
   [KR_AUX] = KR_ADAPTER_CTX,
+  [KR_PIPEWIRE] = KR_ADAPTER_CTX,
   [KR_JACK_IN] = KR_AUDIO_IN,
   [KR_JACK_OUT] = KR_AUDIO_OUT,
   [KR_WAYLAND_OUT] = KR_VIDEO_OUT,
@@ -69,6 +76,8 @@ static const kr_xpdr_path_mode xpdr_type_modes[] = {
   [KR_AUX_VIDEO_OUT] = KR_VIDEO_OUT,
   [KR_AUX_AUDIO_IN] = KR_AUDIO_IN,
   [KR_AUX_AUDIO_OUT] = KR_AUDIO_OUT,
+  [KR_PIPEWIRE_IN] = KR_AUDIO_IN,
+  [KR_PIPEWIRE_OUT] = KR_AUDIO_OUT,
 };
 
 static const kr_adapter_spec adapters[] = {
@@ -190,7 +199,26 @@ static const kr_adapter_spec adapters[] = {
     .ctl = kr_aux_ctl,
     .close = kr_aux_adapter_close,
     .open = kr_aux_open
+  },
+#ifdef KR_USE_PIPEWIRE
+  [KR_PIPEWIRE] = {
+    .lctl = kr_pipewire_lctl,
+    .unlink = kr_pipewire_unlink,
+    .link = kr_pipewire_link,
+    .ctl = kr_pipewire_ctl,
+    .close = kr_pipewire_close,
+    .open = kr_pipewire_open
   }
+#else
+  [KR_PIPEWIRE] = {
+    .lctl = NULL,
+    .unlink = NULL,
+    .link = NULL,
+    .ctl = NULL,
+    .close = NULL,
+    .open = NULL
+  }
+#endif
 };
 
 static const int nadapter_types = (sizeof(adapters) / sizeof(adapters[0]));
