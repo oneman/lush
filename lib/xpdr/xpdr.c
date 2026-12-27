@@ -135,7 +135,7 @@ static int link_create(kr_xpdr_path *path, void *peer_user) {
   path->link.adapter_path.info = &path->info;
   char text[4096];
   memset(text, 0, sizeof(text));
-  ret = kr_xpdr_path_info_to_text(text, &path->info, sizeof(text) - 1);
+  kr_xpdr_path_info_to_text(text, &path->info, sizeof(text) - 1);
   printk("XPDR: link create:\n\n%s\n", text);
   if (path->mode == KR_AUDIO_IN || path->mode == KR_AUDIO_OUT) {
     kr_mixer_port_setup_init(&mp_setup);

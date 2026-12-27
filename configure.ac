@@ -55,8 +55,12 @@ AC_CHECK_LIB(cap, cap_get_proc)
 AC_CHECK_LIB(z, deflate)
 AC_CHECK_LIB(mp3lame, lame_init)
 
-PKG_CHECK_MODULES([WLROOTS], [wlroots-0.19])
-PKG_CHECK_MODULES([QUVI], [libquvi-0.9])
+PKG_CHECK_MODULES([QUVI], [libquvi-0.9], [quvi=yes], [quvi=no])
+AM_CONDITIONAL([HAVE_QUVI],[test "$quvi" = "yes"])
+PKG_CHECK_MODULES([URING], [liburing], [uring=yes], [uring=no])
+AM_CONDITIONAL([HAVE_URING],[test "$uring" = "yes"])
+AC_CHECK_HEADER([bitstream/mpeg/ts.h], [],
+ [AC_MSG_ERROR([bitstream headers not found, install libbitstream-dev or the bitstream submodule])])
 PKG_CHECK_MODULES([OPUS], [opus])
 PKG_CHECK_MODULES([VORBIS], [vorbis,vorbisenc])
 PKG_CHECK_MODULES([FLAC], [flac])
@@ -121,7 +125,7 @@ PKG_CHECK_MODULES([WAYLAND],[wayland-client],[wayland=yes],[wayland=no])
 AS_IF([test "$wayland" = "yes"],[AC_DEFINE([HAVE_WAYLAND],[1],[Use Wayland])])
 AM_CONDITIONAL([HAVE_WAYLAND],[test "$wayland" = "yes"])
 
-PKG_CHECK_MODULES([X11],[x11,x11-xcb,xcb-image,xcb-shm],[x11=yes],[x11=no])
+PKG_CHECK_MODULES([X11],[x11,x11-xcb,xcb-image,xcb-shm,xcb-util],[x11=yes],[x11=no])
 AS_IF([test "$x11" = "yes"],[AC_DEFINE([HAVE_X11],[1],[Use X11])])
 AM_CONDITIONAL([HAVE_X11],[test "$x11" = "yes"])
 

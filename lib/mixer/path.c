@@ -244,22 +244,30 @@ static kr_mixer_path *path_create(kr_mixer *mixer, mixer_path_setup *setup) {
   return path;
 }
 
+static int audio_fits(kr_audio *audio) {
+  if (audio->channels < 1 || audio->channels > KR_MXR_MAX_CHANNELS) return 0;
+  if (audio->count < 1 || audio->count > KR_MXR_PERIOD_MAX) return 0;
+  return 1;
+}
+
 int kr_mixer_read(kr_mixer_path *path, kr_audio *audio) {
   if (!path || !audio) return -1;
   if (path->type != KR_MXR_OUTPUT) return -1;
+  if (!audio_fits(audio)) return -2;
   path->channels = audio->channels;
   path->nframes = audio->count;
   path->sample_rate = audio->rate;
-  //process_output(path);
-  //copy_samples(audio->samples, path->samples, path->channels, path->nframes);
+  if (path->port == PORT_DRIVER) driver_output_clock(path);
+  process_output(path);
+  copy_samples(audio->samples, path->samples, path->channels, path->nframes);
   audio->stc = path->mixer->info.nframes;
-  //port_io(path);
   return 0;
 }
 
 int kr_mixer_write(kr_mixer_path *path, kr_audio *audio) {
   if (!path || !audio) return -1;
   if (path->type != KR_MXR_SOURCE) return -1;
+  if (!audio_fits(audio)) return -2;
   path->channels = audio->channels;
   path->nframes = audio->count;
   path->sample_rate = audio->rate;

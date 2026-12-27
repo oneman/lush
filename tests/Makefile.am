@@ -11,7 +11,10 @@ noinst_PROGRAMS += oggflac_enc_test flac_enc_test image_color_test audio_test hi
 noinst_PROGRAMS += mkv_mux_test slider_test fader_test mp3_enc_test aac_enc_test meta_loop_test mts_mux_test
 noinst_PROGRAMS += wave_test txt_mux_test bitbuffer_test mp3_dec_test aac_dec_test vorbis_dec_test opus_dec_test flac_dec_test
 noinst_PROGRAMS += flac_demux_test gzip_test id3_parse_test mp3_parse_test aac_parse_test
+
+if HAVE_URING
 noinst_PROGRAMS += uring_test unspecified_test
+endif
 
 if HAVE_DAALA
 noinst_PROGRAMS += daala_enc_test
@@ -138,7 +141,7 @@ mts_mux_test_SOURCES += ../lib/mem/mem.c \
 ../lib/container/wave/unpack.c \
 ../lib/codec/audio/aac/encoder.c
 mts_mux_test_LDFLAGS = -lm -lfdk-aac
-mts_mux_test_LDFLAGS += ../lib/radio/libkradradio.la
+mts_mux_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 meta_loop_test_SOURCES = util/meta_loop_test.c
 meta_loop_test_CFLAGS =
@@ -235,10 +238,10 @@ h264_enc_test_SOURCES += ../lib/image/convert.c \
   ../lib/codec/video/h264/encoder.c \
   util/image.c
 h264_enc_test_LDFLAGS = -lx264 -lswscale -lcairo -lturbojpeg
-h264_enc_test_LDFLAGS += ../lib/radio/libkradradio.la
+h264_enc_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 flac_enc_test_SOURCES = codec/flac_enc_test.c
-flac_enc_test_LDFLAGS = ../lib/radio/libkradradio.la
+flac_enc_test_LDFLAGS = ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 audio_test_SOURCES = audio_test.c
 audio_test_SOURCES += ../lib/io/file.c \
@@ -286,7 +289,7 @@ y4m_enc_test_SOURCES += ../lib/image/convert.c \
   ../lib/codec/video/y4m/encoder.c \
   util/image.c
 y4m_enc_test_LDFLAGS = -lswscale -lcairo -lturbojpeg
-y4m_enc_test_LDFLAGS += ../lib/radio/libkradradio.la
+y4m_enc_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 if HAVE_DAALA
 daala_enc_test_SOURCES = codec/daala_enc_test.c
@@ -303,7 +306,7 @@ daala_enc_test_SOURCES += ../lib/image/convert.c \
   ../lib/codec/video/daala/encoder.c \
   util/image.c
 daala_enc_test_LDFLAGS = -ldaalabase -ldaalaenc -logg -lswscale -lcairo -lturbojpeg
-daala_enc_test_LDFLAGS += ../lib/radio/libkradradio.la
+daala_enc_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 endif
 
 theora_enc_test_SOURCES = codec/theora_enc_test.c
@@ -320,7 +323,7 @@ theora_enc_test_SOURCES += ../lib/image/convert.c \
   ../lib/codec/video/theora/encoder.c \
   util/image.c
 theora_enc_test_LDFLAGS = -ltheoraenc -ltheoradec -logg -lswscale -lcairo -lturbojpeg
-theora_enc_test_LDFLAGS += ../lib/radio/libkradradio.la
+theora_enc_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 seq_test_SOURCES = seq_test.c
 seq_test_SOURCES += ../lib/mem/mem.c \
@@ -431,48 +434,48 @@ utf8_test_CFLAGS =
 utf8_test_LDFLAGS =
 
 jschema_test_SOURCES = json/jschema_test.c
-jschema_test_LDFLAGS = ../lib/radio/libkradradio.la
+jschema_test_LDFLAGS = ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 compositor_test_SOURCES = compositor/compositor_test.c util/image.c
 compositor_test_CFLAGS = $(CAIRO_CFLAGS) $(GTK_CFLAGS)
-compositor_test_LDFLAGS = ../lib/radio/libkradradio.la
+compositor_test_LDFLAGS = ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 compositor_test_LDFLAGS += $(CAIRO_LIBS) $(GTK_LIBS)
 
 loop_test_SOURCES = loop/loop_test.c
 loop_test_CFLAGS =
-loop_test_LDFLAGS = ../lib/radio/libkradradio.la
+loop_test_LDFLAGS = ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 gif_test_SOURCES = image/gif_test.c
 gif_test_SOURCES += ../lib/image/convert.c ../lib/app/debug.c ../lib/app/spinlock.c ../lib/io/file.c ../lib/mem/mem.c ../lib/video/gif.c
 gif_test_SOURCES += ../lib/image/coder.c ../lib/image/png.c ../lib/image/jpeg.c util/image.c ../lib/image/image.c
 gif_test_CFLAGS =
 gif_test_LDFLAGS = -lgif -lswscale -lcairo -lturbojpeg
-gif_test_LDFLAGS += ../lib/radio/libkradradio.la
+gif_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 image_convert_test_SOURCES = image/convert_test.c
 image_convert_test_SOURCES += ../lib/image/convert.c ../lib/app/debug.c ../lib/app/spinlock.c ../lib/io/file.c ../lib/mem/mem.c ../lib/video/gif.c
 image_convert_test_SOURCES += ../lib/image/coder.c ../lib/image/png.c ../lib/image/jpeg.c util/image.c ../lib/image/image.c
 image_convert_test_CFLAGS =
 image_convert_test_LDFLAGS = -lgif -lswscale -lcairo -lturbojpeg
-image_convert_test_LDFLAGS += ../lib/radio/libkradradio.la
+image_convert_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 image_place_test_SOURCES = image/place_test.c
 image_place_test_SOURCES += ../lib/image/convert.c ../lib/app/debug.c ../lib/app/spinlock.c ../lib/io/file.c ../lib/mem/mem.c ../lib/video/gif.c ../lib/image/image.c
 image_place_test_SOURCES += ../lib/image/coder.c ../lib/image/png.c ../lib/image/jpeg.c ../lib/image/crop.c ../lib/image/insert.c util/image.c
 image_place_test_CFLAGS = $(CAIRO_CFLAGS)
 image_place_test_LDFLAGS = -lgif -lswscale -lcairo -lturbojpeg -lm
-image_place_test_LDFLAGS += ../lib/radio/libkradradio.la
+image_place_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 image_sub_test_SOURCES = image/sub_test.c
 image_sub_test_SOURCES += ../lib/image/convert.c ../lib/app/debug.c ../lib/app/spinlock.c ../lib/io/file.c ../lib/mem/mem.c ../lib/video/gif.c ../lib/image/image.c
 image_sub_test_SOURCES += ../lib/image/coder.c ../lib/image/png.c ../lib/image/jpeg.c ../lib/image/crop.c util/image.c
 image_sub_test_CFLAGS =
 image_sub_test_LDFLAGS = -lgif -lswscale -lcairo -lturbojpeg
-image_sub_test_LDFLAGS += ../lib/radio/libkradradio.la
+image_sub_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 json_to_patchset_test_SOURCES = json/json_to_patchset.c ../lib/json/parser.c
 json_to_patchset_test_CFLAGS =
-json_to_patchset_test_LDFLAGS = ../lib/radio/libkradradio.la
+json_to_patchset_test_LDFLAGS = ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 crypto_test_SOURCES = crypto/crypto_test.c ../lib/app/debug.c ../lib/app/spinlock.c
 crypto_test_CFLAGS =
@@ -534,12 +537,12 @@ uring_test_SOURCES = ../lib/app/debug.c\
   uring_test.c
 uring_test_CFLAGS =
 uring_test_LDFLAGS = -lm -luring
-uring_test_LDFLAGS += ../lib/radio/libkradradio.la
+uring_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 unspecified_test_SOURCES = ../lib/app/debug.c\
   unspecified_test.c
 unspecified_test_CFLAGS =
 unspecified_test_LDFLAGS = -lm -luring
-unspecified_test_LDFLAGS += ../lib/radio/libkradradio.la
+unspecified_test_LDFLAGS += ../lib/radio/libkradradio.la ../lib/radio/libkradradioclient.la
 
 .PHONY: all

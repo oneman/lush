@@ -171,7 +171,6 @@ static int process_bus(kr_mixer_path *path) {
 }
 
 static int process_output(kr_mixer_path *output) {
-  printk("CC mixer process output");
   process_mix(output);
   return 0;
 }
@@ -213,11 +212,9 @@ static void process_outputs(kr_mixer *mixer) {
   i = 0;
   while ((path = kr_pool_iterate_active(mixer->path_pool, &i))) {
     if (path->info.type == KR_MXR_OUTPUT) {
+      /* Driver outputs are mixed when the driver reads them */
       if (path->port == PORT_CALLBACK) {
         path->process(mixer->period_frames, path->audio_user);
-      }
-      if (path->port == PORT_DRIVER) {
-        //process_output(path);
       }
     }
   }
@@ -312,11 +309,10 @@ static int mixer_activate(kr_event *ev) {
 static void mixer_clock_set(kr_mixer *m, int src) {
   kr_spin_lock(&m->clock_lock);
   m->driver.clock = src;
-  printk("AA clock set");
   if (m->driver.clock == KR_MXR_CLOCK_INTERNAL
     && KR_MXR_PERIOD_DEF != m->period_frames) {
     m->period_frames = KR_MXR_PERIOD_DEF;
-    printk("1Set mixer period size to: %d", m->period_frames);
+    printk("Mixer: Set period size to: %d", m->period_frames);
   }
   kr_spin_unlock(&m->clock_lock);
 }
@@ -331,18 +327,27 @@ static void driver_port_run(kr_mixer_path *p) {
   }
   if (p->nframes != m->period_frames) {
     m->period_frames = p->nframes;
-    printk("2Set mixer period size to: %d", m->period_frames);
+    printk("Mixer: Set period size to: %d", m->period_frames);
   }
-  if (m->driver.ports_run == m->driver.sources) {
+  /* >= because a source can be removed part way through a cycle */
+  if (m->driver.ports_run >= m->driver.sources) {
     mixer_process(m);
     m->driver.ports_run = 0;
   }
-  printk("sources: %d outputs: %d ports: %d portsrun: %d clk: %d",
-          m->driver.sources,
-          m->driver.outputs,
-          m->driver.ports,
-          m->driver.ports_run,
-          m->driver.clock);
+}
+
+/* With no driver sources nothing else runs the graph, so the first driver
+ * output read of each cycle does. */
+static void driver_output_clock(kr_mixer_path *p) {
+  kr_mixer *m;
+  m = p->mixer;
+  if (m->driver.sources > 0) return;
+  if (m->driver.ports_run == 0) {
+    m->period_frames = p->nframes;
+    mixer_process(m);
+  }
+  m->driver.ports_run++;
+  if (m->driver.ports_run >= m->driver.outputs) m->driver.ports_run = 0;
 }
 
 static void driver_port_del(kr_mixer_path *p) {

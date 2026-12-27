@@ -1,7 +1,7 @@
 #include <krad/app/name.h>
 #define DEFAULT_CAPTURE_NBLOCKS 96
 #define KR_AUDIO_CAP_NCHANNELS KR_STEREO
-#define KR_AUDIO_CAP_NSAMPLES KR_MXR_PERIOD_DEF
+#define KR_AUDIO_CAP_NSAMPLES KR_MXR_PERIOD_MAX
 
 static int capture_block_erase(void *user, void *block_user);
 static int capture_track_event(kr_track_event *e);
