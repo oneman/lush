@@ -5,14 +5,12 @@ lib_LTLIBRARIES = radio/libkradradioclient.la radio/libkradradio.la
 radio_libkradradio_la_CXXFLAGS =
 radio_libkradradio_la_CFLAGS = $(XKBCOMMON_CFLAGS) $(X11_CFLAGS)\
  $(CAIRO_CFLAGS) $(XMMS2_CFLAGS) $(OPUS_CFLAGS) -DKR_GIT_VERSION=\"$(KR_GIT_VERSION)\"
-radio_libkradradio_la_CFLAGS += $(WLROOTS_CFLAGS)
 radio_libkradradio_la_CFLAGS += -D_GNU_SOURCE=1
 radio_libkradradio_la_LIBADD = radio/libkradradioclient.la
 
 radio_libkradradio_la_LIBADD += $(CAIRO_LIBS) $(FLAC_LIBS) $(JACK_LIBS)\
  $(VORBIS_LIBS)	$(XMMS2_LIBS) $(THEORA_LIBS) $(VPX_LIBS) $(X264_LIBS)\
  $(AVUTIL_LIBS) $(AVFORMAT_LIBS) $(AVCODEC_LIBS) $(LIBSWSCALE_LIBS)\
- $(WLROOTS_LIBS)\
  $(X11_LIBS) $(SAMPLERATE_LIBS) $(ALSA_LIBS) $(WAYLAND_LIBS) $(XKBCOMMON_LIBS)\
  $(LIBUDEV_LIBS) $(OPUS_LIBS) $(TLS_LIBS) $(DAALA_LIBS) $(AAC_LIBS) -lpthread
 
@@ -23,7 +21,6 @@ cnake/code.c\
 adapter/sw/aux/aux.c \
 app/server.c \
 app/queue.c \
-audio/audio.c \
 audio/convert.c \
 audio/debug.c \
 audio/signal.c \
@@ -36,7 +33,6 @@ audio/hardlimiter.c \
 audio/afx.c \
 audio/meter.c \
 audio/noise.c \
-audio/pool.c \
 audio/resample.c \
 codec/lavc/internal.c \
 codec/lavc/decoder.c \
@@ -124,6 +120,13 @@ radio_libkradradio_la_SOURCES += adapter/sw/jack/jack.c
 AM_CPPFLAGS += -DKR_USE_JACK
 endif
 
+if HAVE_PIPEWIRE
+radio_libkradradio_la_SOURCES += adapter/sw/pipewire/pipewire.c
+radio_libkradradio_la_CFLAGS += $(PIPEWIRE_CFLAGS)
+radio_libkradradio_la_LIBADD += $(PIPEWIRE_LIBS)
+AM_CPPFLAGS += -DKR_USE_PIPEWIRE
+endif
+
 if HAVE_XMMS2
 radio_libkradradio_la_SOURCES += xmms2/xmms2.c
 AM_CPPFLAGS += -DKR_XMMS2
@@ -194,6 +197,8 @@ app/seq.c \
 system/fdshare.c \
 app/broadcast.c \
 app/spinlock.c \
+audio/audio.c \
+audio/pool.c \
 compositor/client.c \
 ebml/pack.c \
 ebml/unpack.c \

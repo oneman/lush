@@ -12,6 +12,8 @@ int str_to_kr_info_type(char *str) {
   if (!strncmp(str, "aux_path_info", 13)) return KR_AUX_PATH_INFO;
   if (!strncmp(str, "jack_info", 9)) return KR_JACK_INFO;
   if (!strncmp(str, "jack_path_info", 14)) return KR_JACK_PATH_INFO;
+  if (!strncmp(str, "pipewire_info", 13)) return KR_PIPEWIRE_INFO;
+  if (!strncmp(str, "pipewire_path_info", 18)) return KR_PIPEWIRE_PATH_INFO;
   if (!strncmp(str, "wayland_info", 12)) return KR_WAYLAND_INFO;
   if (!strncmp(str, "wayland_path_info", 17)) return KR_WAYLAND_PATH_INFO;
   if (!strncmp(str, "x11_info", 8)) return KR_X11_INFO;
@@ -216,6 +218,8 @@ char *kr_info_type_to_str(int type) {
     case KR_AUX_PATH_INFO: return "aux_path_info";
     case KR_JACK_INFO: return "jack_info";
     case KR_JACK_PATH_INFO: return "jack_path_info";
+    case KR_PIPEWIRE_INFO: return "pipewire_info";
+    case KR_PIPEWIRE_PATH_INFO: return "pipewire_path_info";
     case KR_WAYLAND_INFO: return "wayland_info";
     case KR_WAYLAND_PATH_INFO: return "wayland_path_info";
     case KR_X11_INFO: return "x11_info";
@@ -421,6 +425,8 @@ int kr_info_type_to_metainfo_type(int type) {
     case KR_AUX_PATH_INFO: return KR_KR_AUX_PATH_INFO_META_INFO;
     case KR_JACK_INFO: return KR_KR_JACK_INFO_META_INFO;
     case KR_JACK_PATH_INFO: return KR_KR_JACK_PATH_INFO_META_INFO;
+    case KR_PIPEWIRE_INFO: return KR_KR_PIPEWIRE_INFO_META_INFO;
+    case KR_PIPEWIRE_PATH_INFO: return KR_KR_PIPEWIRE_PATH_INFO_META_INFO;
     case KR_WAYLAND_INFO: return KR_KR_WAYLAND_INFO_META_INFO;
     case KR_WAYLAND_PATH_INFO: return KR_KR_WAYLAND_PATH_INFO_META_INFO;
     case KR_X11_INFO: return KR_KR_X11_INFO_META_INFO;
@@ -626,6 +632,8 @@ int kr_metainfo_type_to_info_type(int type) {
     case KR_KR_AUX_PATH_INFO_META_INFO: return KR_AUX_PATH_INFO;
     case KR_KR_JACK_INFO_META_INFO: return KR_JACK_INFO;
     case KR_KR_JACK_PATH_INFO_META_INFO: return KR_JACK_PATH_INFO;
+    case KR_KR_PIPEWIRE_INFO_META_INFO: return KR_PIPEWIRE_INFO;
+    case KR_KR_PIPEWIRE_PATH_INFO_META_INFO: return KR_PIPEWIRE_PATH_INFO;
     case KR_KR_WAYLAND_INFO_META_INFO: return KR_WAYLAND_INFO;
     case KR_KR_WAYLAND_PATH_INFO_META_INFO: return KR_WAYLAND_PATH_INFO;
     case KR_KR_X11_INFO_META_INFO: return KR_X11_INFO;

@@ -8,6 +8,7 @@ typedef union kr_info kr_info;
 #include <krad/adapter/hw/v4l2/types.h>
 #include <krad/adapter/sw/aux/types.h>
 #include <krad/adapter/sw/jack/types.h>
+#include <krad/adapter/sw/pipewire/types.h>
 #include <krad/adapter/sw/wayland/types.h>
 #include <krad/adapter/sw/x11/types.h>
 #include <krad/app/types.h>
@@ -71,6 +72,8 @@ union kr_info {
   kr_aux_path_info aux_path_info;
   kr_jack_info jack_info;
   kr_jack_path_info jack_path_info;
+  kr_pipewire_info pipewire_info;
+  kr_pipewire_path_info pipewire_path_info;
   kr_wayland_info wayland_info;
   kr_wayland_path_info wayland_path_info;
   kr_x11_info x11_info;
@@ -406,6 +409,32 @@ static const kr_info_functions_spec info_functions[] = {
     .random = kr_jack_path_info_random,
     .patch_path = kr_jack_path_info_patch_path,
     .diff = kr_jack_path_info_diff
+  },
+  [KR_PIPEWIRE_INFO] = {
+    .size = sizeof(kr_pipewire_info),
+    .to_text = kr_pipewire_info_to_text,
+    .pack_json = kr_pipewire_info_pack_json,
+    .unpack_json = kr_pipewire_info_unpack_json,
+    .pack_ebml = kr_pipewire_info_pack_ebml,
+    .unpack_ebml = kr_pipewire_info_unpack_ebml,
+    .init = kr_pipewire_info_init,
+    .valid = kr_pipewire_info_valid,
+    .random = kr_pipewire_info_random,
+    .patch_path = kr_pipewire_info_patch_path,
+    .diff = kr_pipewire_info_diff
+  },
+  [KR_PIPEWIRE_PATH_INFO] = {
+    .size = sizeof(kr_pipewire_path_info),
+    .to_text = kr_pipewire_path_info_to_text,
+    .pack_json = kr_pipewire_path_info_pack_json,
+    .unpack_json = kr_pipewire_path_info_unpack_json,
+    .pack_ebml = kr_pipewire_path_info_pack_ebml,
+    .unpack_ebml = kr_pipewire_path_info_unpack_ebml,
+    .init = kr_pipewire_path_info_init,
+    .valid = kr_pipewire_path_info_valid,
+    .random = kr_pipewire_path_info_random,
+    .patch_path = kr_pipewire_path_info_patch_path,
+    .diff = kr_pipewire_path_info_diff
   },
   [KR_WAYLAND_INFO] = {
     .size = sizeof(kr_wayland_info),

@@ -28,7 +28,7 @@ kr_meter *kr_meter_init(void *mem, int nchannels) {
   m->channel = mem + sizeof(*m);
   for (c = 0; c < nchannels; c++) {
     m->channel[c].count = 0;
-    kr_meter_info_init(&m->channel[c]);
+    kr_meter_info_init(&m->channel[c].info);
     kr_onepole_init(m->channel[c].onepole_mem, 250 / 48000.0 / 500);
   }
   m->hold = 0;

@@ -59,6 +59,20 @@ char *enum_to_str(int idx, int value) {
       }
       break;
     }
+    case KR_KR_PIPEWIRE_DIRECTION_META_INFO: {
+      switch(value) {
+        case KR_PIPEWIRE_INPUT: return "input";
+        case KR_PIPEWIRE_OUTPUT: return "output";
+      }
+      break;
+    }
+    case KR_KR_PIPEWIRE_STATE_META_INFO: {
+      switch(value) {
+        case KR_PIPEWIRE_OFFLINE: return "offline";
+        case KR_PIPEWIRE_ONLINE: return "online";
+      }
+      break;
+    }
     case KR_KR_WAYLAND_STATE_META_INFO: {
       switch(value) {
         case KR_WL_DISCONNECTED: return "disconnected";
@@ -727,6 +741,7 @@ char *enum_to_str(int idx, int value) {
         case KR_X11: return "x11";
         case KR_ALSA: return "alsa";
         case KR_AUX: return "aux";
+        case KR_PIPEWIRE: return "pipewire";
         case KR_JACK_IN: return "jack_in";
         case KR_JACK_OUT: return "jack_out";
         case KR_WAYLAND_OUT: return "wayland_out";
@@ -740,6 +755,8 @@ char *enum_to_str(int idx, int value) {
         case KR_AUX_VIDEO_OUT: return "aux_video_out";
         case KR_AUX_AUDIO_IN: return "aux_audio_in";
         case KR_AUX_AUDIO_OUT: return "aux_audio_out";
+        case KR_PIPEWIRE_IN: return "pipewire_in";
+        case KR_PIPEWIRE_OUT: return "pipewire_out";
       }
       break;
     }
@@ -837,6 +854,24 @@ int str_to_enum(int idx, char *str) {
       }
       if (!strcasecmp(name, "active")) {
         return KR_JACK_PATH_ACTIVE;
+      }
+      break;
+    }
+    case KR_KR_PIPEWIRE_DIRECTION_META_INFO: {
+      if (!strcasecmp(name, "input")) {
+        return KR_PIPEWIRE_INPUT;
+      }
+      if (!strcasecmp(name, "output")) {
+        return KR_PIPEWIRE_OUTPUT;
+      }
+      break;
+    }
+    case KR_KR_PIPEWIRE_STATE_META_INFO: {
+      if (!strcasecmp(name, "offline")) {
+        return KR_PIPEWIRE_OFFLINE;
+      }
+      if (!strcasecmp(name, "online")) {
+        return KR_PIPEWIRE_ONLINE;
       }
       break;
     }
@@ -2011,6 +2046,9 @@ int str_to_enum(int idx, char *str) {
       if (!strcasecmp(name, "aux")) {
         return KR_AUX;
       }
+      if (!strcasecmp(name, "pipewire")) {
+        return KR_PIPEWIRE;
+      }
       if (!strcasecmp(name, "jack_in")) {
         return KR_JACK_IN;
       }
@@ -2049,6 +2087,12 @@ int str_to_enum(int idx, char *str) {
       }
       if (!strcasecmp(name, "aux_audio_out")) {
         return KR_AUX_AUDIO_OUT;
+      }
+      if (!strcasecmp(name, "pipewire_in")) {
+        return KR_PIPEWIRE_IN;
+      }
+      if (!strcasecmp(name, "pipewire_out")) {
+        return KR_PIPEWIRE_OUT;
       }
       break;
     }
@@ -2112,6 +2156,20 @@ int enum_to_index(int idx, int value) {
       switch(value) {
         case KR_JACK_PATH_FAIL: return 0;
         case KR_JACK_PATH_ACTIVE: return 1;
+      }
+      break;
+    }
+    case KR_KR_PIPEWIRE_DIRECTION_META_INFO: {
+      switch(value) {
+        case KR_PIPEWIRE_INPUT: return 0;
+        case KR_PIPEWIRE_OUTPUT: return 1;
+      }
+      break;
+    }
+    case KR_KR_PIPEWIRE_STATE_META_INFO: {
+      switch(value) {
+        case KR_PIPEWIRE_OFFLINE: return 0;
+        case KR_PIPEWIRE_ONLINE: return 1;
       }
       break;
     }
@@ -2783,19 +2841,22 @@ int enum_to_index(int idx, int value) {
         case KR_X11: return 4;
         case KR_ALSA: return 5;
         case KR_AUX: return 6;
-        case KR_JACK_IN: return 7;
-        case KR_JACK_OUT: return 8;
-        case KR_WAYLAND_OUT: return 9;
-        case KR_V4L2_IN: return 10;
-        case KR_DECKLINK_VIDEO_IN: return 11;
-        case KR_DECKLINK_AUDIO_IN: return 12;
-        case KR_X11_IN: return 13;
-        case KR_ALSA_IN: return 14;
-        case KR_ALSA_OUT: return 15;
-        case KR_AUX_VIDEO_IN: return 16;
-        case KR_AUX_VIDEO_OUT: return 17;
-        case KR_AUX_AUDIO_IN: return 18;
-        case KR_AUX_AUDIO_OUT: return 19;
+        case KR_PIPEWIRE: return 7;
+        case KR_JACK_IN: return 8;
+        case KR_JACK_OUT: return 9;
+        case KR_WAYLAND_OUT: return 10;
+        case KR_V4L2_IN: return 11;
+        case KR_DECKLINK_VIDEO_IN: return 12;
+        case KR_DECKLINK_AUDIO_IN: return 13;
+        case KR_X11_IN: return 14;
+        case KR_ALSA_IN: return 15;
+        case KR_ALSA_OUT: return 16;
+        case KR_AUX_VIDEO_IN: return 17;
+        case KR_AUX_VIDEO_OUT: return 18;
+        case KR_AUX_AUDIO_IN: return 19;
+        case KR_AUX_AUDIO_OUT: return 20;
+        case KR_PIPEWIRE_IN: return 21;
+        case KR_PIPEWIRE_OUT: return 22;
       }
       break;
     }
@@ -3896,6 +3957,283 @@ const struct_info meta_info[] = {
       }
     },
     .sz = sizeof(kr_jack_path_info),
+    .is_typedef = 1
+  },
+  [KR_KR_PIPEWIRE_DIRECTION_META_INFO] = {
+    .type = 1,
+    .name = "kr_pipewire_direction",
+    .member_count = 2,
+    .members = {
+      {
+        .name = "KR_PIPEWIRE_INPUT",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "KR_PIPEWIRE_OUTPUT",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      }
+    },
+    .sz = sizeof(kr_pipewire_direction),
+    .is_typedef = 1
+  },
+  [KR_KR_PIPEWIRE_STATE_META_INFO] = {
+    .type = 1,
+    .name = "kr_pipewire_state",
+    .member_count = 2,
+    .members = {
+      {
+        .name = "KR_PIPEWIRE_OFFLINE",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "KR_PIPEWIRE_ONLINE",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      }
+    },
+    .sz = sizeof(kr_pipewire_state),
+    .is_typedef = 1
+  },
+  [KR_KR_PIPEWIRE_INFO_META_INFO] = {
+    .type = 2,
+    .name = "kr_pipewire_info",
+    .member_count = 7,
+    .members = {
+      {
+        .name = "client_name",
+        .arr = 64,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, client_name),
+        .sz = sizeof(((kr_pipewire_info*)0)->client_name),
+        .opt = 0,
+        .type = 1,
+        .type_info = {
+          .char_info = {
+            .max = 63,
+            .notnull = 0
+          }
+        }
+      },
+      {
+        .name = "remote_name",
+        .arr = 64,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, remote_name),
+        .sz = sizeof(((kr_pipewire_info*)0)->remote_name),
+        .opt = 1,
+        .type = 1,
+        .type_info = {
+          .char_info = {
+            .max = 63,
+            .notnull = 0
+          }
+        }
+      },
+      {
+        .name = "state",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, state),
+        .sz = sizeof(((kr_pipewire_info*)0)->state),
+        .opt = 1,
+        .type = 14,
+        .type_info = {
+          .subenum_info = {
+            .type_name = "kr_pipewire_state",
+            .enum_init = "opt",
+            .idx = KR_KR_PIPEWIRE_STATE_META_INFO
+          }
+        }
+      },
+      {
+        .name = "sample_rate",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, sample_rate),
+        .sz = sizeof(((kr_pipewire_info*)0)->sample_rate),
+        .opt = 1,
+        .type = 8,
+        .type_info = {
+          .uint32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "period_size",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, period_size),
+        .sz = sizeof(((kr_pipewire_info*)0)->period_size),
+        .opt = 1,
+        .type = 8,
+        .type_info = {
+          .uint32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "xruns",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, xruns),
+        .sz = sizeof(((kr_pipewire_info*)0)->xruns),
+        .opt = 1,
+        .type = 8,
+        .type_info = {
+          .uint32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "frames",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_info, frames),
+        .sz = sizeof(((kr_pipewire_info*)0)->frames),
+        .opt = 1,
+        .type = 9,
+        .type_info = {
+          .uint64_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      }
+    },
+    .sz = sizeof(kr_pipewire_info),
+    .is_typedef = 1
+  },
+  [KR_KR_PIPEWIRE_PATH_INFO_META_INFO] = {
+    .type = 2,
+    .name = "kr_pipewire_path_info",
+    .member_count = 3,
+    .members = {
+      {
+        .name = "name",
+        .arr = 64,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_path_info, name),
+        .sz = sizeof(((kr_pipewire_path_info*)0)->name),
+        .opt = 0,
+        .type = 1,
+        .type_info = {
+          .char_info = {
+            .max = 63,
+            .notnull = 0
+          }
+        }
+      },
+      {
+        .name = "channels",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_path_info, channels),
+        .sz = sizeof(((kr_pipewire_path_info*)0)->channels),
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "direction",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(kr_pipewire_path_info, direction),
+        .sz = sizeof(((kr_pipewire_path_info*)0)->direction),
+        .opt = 0,
+        .type = 14,
+        .type_info = {
+          .subenum_info = {
+            .type_name = "kr_pipewire_direction",
+            .enum_init = "",
+            .idx = KR_KR_PIPEWIRE_DIRECTION_META_INFO
+          }
+        }
+      }
+    },
+    .sz = sizeof(kr_pipewire_path_info),
     .is_typedef = 1
   },
   [KR_KR_WAYLAND_STATE_META_INFO] = {
@@ -5104,7 +5442,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 38
+            .idx = 42
           }
         }
       }
@@ -5154,7 +5492,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 37,
+    .root_idx = 41,
     .is_typedef = 0
   },
   [KR_KR_AUDIO_INFO_META_INFO] = {
@@ -5371,7 +5709,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 42
+            .idx = 46
           }
         }
       }
@@ -5419,7 +5757,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 41,
+    .root_idx = 45,
     .is_typedef = 0
   },
   [KR_KR_DAALA_ENCODER_INFO_META_INFO] = {
@@ -7165,7 +7503,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 62
+            .idx = 66
           }
         }
       }
@@ -7213,7 +7551,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 61,
+    .root_idx = 65,
     .is_typedef = 0
   },
   [KR_KR_COMPOSITOR_PATH_INFO_META_INFO] = {
@@ -7250,7 +7588,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 64
+            .idx = 68
           }
         }
       }
@@ -7349,7 +7687,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 63,
+    .root_idx = 67,
     .is_typedef = 0
   },
   [KR_KR_MTS_STREAM_TYPE_META_INFO] = {
@@ -7618,7 +7956,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 68
+            .idx = 72
           }
         }
       }
@@ -7684,7 +8022,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 67,
+    .root_idx = 71,
     .is_typedef = 0
   },
   [KR_KR_MTS_PROGRAM_INFO_META_INFO] = {
@@ -8575,7 +8913,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 79
+            .idx = 83
           }
         }
       },
@@ -8697,7 +9035,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 78,
+    .root_idx = 82,
     .is_typedef = 0
   },
   [KR_KR_PIXEL_FMT_META_INFO] = {
@@ -10003,7 +10341,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 97
+            .idx = 101
           }
         }
       }
@@ -10068,7 +10406,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 96,
+    .root_idx = 100,
     .is_typedef = 0
   },
   [KR_KR_MEDIA_INFO_META_INFO] = {
@@ -11272,7 +11610,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 109
+            .idx = 113
           }
         }
       },
@@ -11338,7 +11676,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 108,
+    .root_idx = 112,
     .is_typedef = 0
   },
   [KR_M3U_EL_INFO_META_INFO] = {
@@ -11375,7 +11713,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 111
+            .idx = 115
           }
         }
       }
@@ -11423,7 +11761,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 110,
+    .root_idx = 114,
     .is_typedef = 0
   },
   [KR_KR_M3U_INFO_META_INFO] = {
@@ -13702,7 +14040,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 146
+            .idx = 150
           }
         }
       }
@@ -13869,7 +14207,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 145,
+    .root_idx = 149,
     .is_typedef = 0
   },
   [KR_KR_TASK_INFO_META_INFO] = {
@@ -13957,7 +14295,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 148
+            .idx = 152
           }
         }
       }
@@ -14124,7 +14462,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 147,
+    .root_idx = 151,
     .is_typedef = 0
   },
   [KR_KR_VALGRIND_STRESSOR_STATUS_INFO_META_INFO] = {
@@ -15357,7 +15695,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 171
+            .idx = 175
           }
         }
       }
@@ -15456,7 +15794,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 170,
+    .root_idx = 174,
     .is_typedef = 0
   },
   [KR_KR_AUDIO_ENCODE_INFO_META_INFO] = {
@@ -15493,7 +15831,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 173
+            .idx = 177
           }
         }
       }
@@ -15592,7 +15930,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 172,
+    .root_idx = 176,
     .is_typedef = 0
   },
   [KR_KR_ENCODE_TYPE_META_INFO] = {
@@ -15704,7 +16042,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 176
+            .idx = 180
           }
         }
       }
@@ -15752,7 +16090,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 175,
+    .root_idx = 179,
     .is_typedef = 0
   },
   [KR_KR_CAPTURE_TYPE_META_INFO] = {
@@ -16007,7 +16345,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 182
+            .idx = 186
           }
         }
       }
@@ -16072,7 +16410,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 181,
+    .root_idx = 185,
     .is_typedef = 0
   },
   [KR_KR_CAPTURE_AUDIO_INFO_META_INFO] = {
@@ -16368,7 +16706,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 187
+            .idx = 191
           }
         }
       }
@@ -16433,7 +16771,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 186,
+    .root_idx = 190,
     .is_typedef = 0
   },
   [KR_KR_SOURCE_FILE_INFO_META_INFO] = {
@@ -16754,7 +17092,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 194
+            .idx = 198
           }
         }
       }
@@ -16819,7 +17157,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 193,
+    .root_idx = 197,
     .is_typedef = 0
   },
   [KR_KR_DECODE_INFO_META_INFO] = {
@@ -17044,7 +17382,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 202
+            .idx = 206
           }
         }
       }
@@ -17109,7 +17447,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 201,
+    .root_idx = 205,
     .is_typedef = 0
   },
   [KR_KR_AUDIO_GENERATE_TYPE_META_INFO] = {
@@ -17340,7 +17678,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 208
+            .idx = 212
           }
         }
       },
@@ -17479,7 +17817,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 207,
+    .root_idx = 211,
     .is_typedef = 0
   },
   [KR_KR_GENERATE_TYPE_META_INFO] = {
@@ -17557,7 +17895,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 211
+            .idx = 215
           }
         }
       }
@@ -17605,7 +17943,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 210,
+    .root_idx = 214,
     .is_typedef = 0
   },
   [KR_KR_STUDIO_PATH_TYPE_META_INFO] = {
@@ -17811,7 +18149,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 214
+            .idx = 218
           }
         }
       }
@@ -17995,7 +18333,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 213,
+    .root_idx = 217,
     .is_typedef = 0
   },
   [KR_KR_TRACK_BLOCK_TYPE_META_INFO] = {
@@ -18353,7 +18691,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 219
+            .idx = 223
           }
         }
       }
@@ -18455,7 +18793,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 218,
+    .root_idx = 222,
     .is_typedef = 0
   },
   [KR_KR_TRACK_BLOCK_INFO_META_INFO] = {
@@ -19194,7 +19532,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 230
+            .idx = 234
           }
         }
       }
@@ -19242,7 +19580,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 229,
+    .root_idx = 233,
     .is_typedef = 0
   },
   [KR_KR_HLS_TUNER_INFO_META_INFO] = {
@@ -20542,7 +20880,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 251
+            .idx = 255
           }
         }
       },
@@ -20679,7 +21017,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 250,
+    .root_idx = 254,
     .is_typedef = 0
   },
   [KR_KR_WEB_CLIENT_SETUP_INFO_META_INFO] = {
@@ -20817,7 +21155,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 255
+            .idx = 259
           }
         }
       }
@@ -20865,7 +21203,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 254,
+    .root_idx = 258,
     .is_typedef = 0
   },
   [KR_KR_WEB_PATH_SETUP_INFO_META_INFO] = {
@@ -20902,7 +21240,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 257
+            .idx = 261
           }
         }
       }
@@ -20950,7 +21288,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 256,
+    .root_idx = 260,
     .is_typedef = 0
   },
   [KR_KR_PATH_INFO_META_INFO] = {
@@ -21455,7 +21793,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 267
+            .idx = 271
           }
         }
       }
@@ -21503,7 +21841,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 266,
+    .root_idx = 270,
     .is_typedef = 0
   },
   [KR_KR_DOWNLOAD_INFO_META_INFO] = {
@@ -21540,7 +21878,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 269
+            .idx = 273
           }
         }
       }
@@ -21588,7 +21926,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 268,
+    .root_idx = 272,
     .is_typedef = 0
   },
   [KR_KR_ACCEPT_INFO_META_INFO] = {
@@ -22079,7 +22417,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 279
+            .idx = 283
           }
         }
       }
@@ -22161,7 +22499,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 278,
+    .root_idx = 282,
     .is_typedef = 0
   },
   [KR_KR_DOWNLINK_INFO_META_INFO] = {
@@ -22572,7 +22910,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 287
+            .idx = 291
           }
         }
       },
@@ -22773,7 +23111,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 286,
+    .root_idx = 290,
     .is_typedef = 0
   },
   [KR_KR_XFER_ACCEPTOR_DIR_INFO_META_INFO] = {
@@ -23063,7 +23401,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 296
+            .idx = 300
           }
         }
       }
@@ -23128,7 +23466,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 295,
+    .root_idx = 299,
     .is_typedef = 0
   },
   [KR_KR_XFER_RECEIVER_INFO_META_INFO] = {
@@ -23335,7 +23673,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 302
+            .idx = 306
           }
         }
       }
@@ -23400,7 +23738,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 301,
+    .root_idx = 305,
     .is_typedef = 0
   },
   [KR_KR_XFER_SERVER_TYPE_META_INFO] = {
@@ -23545,7 +23883,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 305
+            .idx = 309
           }
         }
       }
@@ -23627,7 +23965,7 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 304,
+    .root_idx = 308,
     .is_typedef = 0
   },
   [KR_KR_XFER_PATH_TYPE_META_INFO] = {
@@ -23705,7 +24043,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 308
+            .idx = 312
           }
         }
       }
@@ -23753,13 +24091,13 @@ const struct_info meta_info[] = {
         }
       }
     },
-    .root_idx = 307,
+    .root_idx = 311,
     .is_typedef = 0
   },
   [KR_KR_XPDR_TYPE_META_INFO] = {
     .type = 1,
     .name = "kr_xpdr_type",
-    .member_count = 20,
+    .member_count = 23,
     .members = {
       {
         .name = "KR_JACK",
@@ -23859,6 +24197,22 @@ const struct_info meta_info[] = {
       },
       {
         .name = "KR_AUX",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "KR_PIPEWIRE",
         .arr = 0,
         .arr_notnull = 0,
         .len_def = "",
@@ -24080,6 +24434,38 @@ const struct_info meta_info[] = {
             .max = 0
           }
         }
+      },
+      {
+        .name = "KR_PIPEWIRE_IN",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
+      },
+      {
+        .name = "KR_PIPEWIRE_OUT",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .opt = 0,
+        .type = 4,
+        .type_info = {
+          .int32_info = {
+            .init = 0,
+            .min = 0,
+            .max = 0
+          }
+        }
       }
     },
     .sz = sizeof(kr_xpdr_type),
@@ -24119,7 +24505,7 @@ const struct_info meta_info[] = {
         .type_info = {
           .anon_info = {
             .info = NULL,
-            .idx = 311
+            .idx = 315
           }
         }
       }
@@ -24130,7 +24516,7 @@ const struct_info meta_info[] = {
   [KR_KR_XPDR_PATH_INFO_SUB1_META_INFO] = {
     .type = 5,
     .name = "kr_xpdr_path_info_sub1",
-    .member_count = 20,
+    .member_count = 23,
     .members = {
       {
         .name = "jack",
@@ -24248,6 +24634,23 @@ const struct_info meta_info[] = {
           .substruct_info = {
             .type_name = "kr_aux_info",
             .idx = KR_KR_AUX_INFO_META_INFO
+          }
+        }
+      },
+      {
+        .name = "pipewire",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(struct kr_xpdr_path_info, pipewire),
+        .sz = sizeof(((struct kr_xpdr_path_info*)0)->pipewire),
+        .opt = 0,
+        .type = 12,
+        .type_info = {
+          .substruct_info = {
+            .type_name = "kr_pipewire_info",
+            .idx = KR_KR_PIPEWIRE_INFO_META_INFO
           }
         }
       },
@@ -24471,9 +24874,43 @@ const struct_info meta_info[] = {
             .idx = KR_KR_AUX_PATH_INFO_META_INFO
           }
         }
+      },
+      {
+        .name = "pipewire_in",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(struct kr_xpdr_path_info, pipewire_in),
+        .sz = sizeof(((struct kr_xpdr_path_info*)0)->pipewire_in),
+        .opt = 0,
+        .type = 12,
+        .type_info = {
+          .substruct_info = {
+            .type_name = "kr_pipewire_path_info",
+            .idx = KR_KR_PIPEWIRE_PATH_INFO_META_INFO
+          }
+        }
+      },
+      {
+        .name = "pipewire_out",
+        .arr = 0,
+        .arr_notnull = 0,
+        .len_def = "",
+        .ptr = 0,
+        .off = offsetof(struct kr_xpdr_path_info, pipewire_out),
+        .sz = sizeof(((struct kr_xpdr_path_info*)0)->pipewire_out),
+        .opt = 0,
+        .type = 12,
+        .type_info = {
+          .substruct_info = {
+            .type_name = "kr_pipewire_path_info",
+            .idx = KR_KR_PIPEWIRE_PATH_INFO_META_INFO
+          }
+        }
       }
     },
-    .root_idx = 310,
+    .root_idx = 314,
     .is_typedef = 0
   },
 };

@@ -373,6 +373,7 @@ static int dispatch_mcx(void *user, kr_crate *crate) {
   }
   if ((meth == KR_PUT) && (names == 2)) {
     if (com == KR_XPDR) {
+      if (found[0] == NULL) return KR_NOT_FOUND;
       if (found[1] != NULL) return KR_CONFLICT;
       if (found[0] != NULL && found[0]->type == com) {
         memcpy(new.buf, name[1], name_len[1]);

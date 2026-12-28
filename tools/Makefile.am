@@ -1,7 +1,10 @@
 include $(top_srcdir)/common.mk
 
-bin_PROGRAMS = kr_quvi kr_jschema kr_json kr_sizeof kr_js_proto
+bin_PROGRAMS = kr_jschema kr_json kr_sizeof kr_js_proto
 bin_PROGRAMS += kr_features kr_rust_structs
+if HAVE_QUVI
+bin_PROGRAMS += kr_quvi
+endif
 #bin_PROGRAMS += nukecr
 #bin_PROGRAMS += kr_avprobe
 #bin_PROGRAMS = kr_gif2vid

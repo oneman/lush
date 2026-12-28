@@ -10,6 +10,7 @@
 #include <krad/loop/loop.h>
 #include <krad/mem/pool.h>
 #include <krad/mem/mem.h>
+#include <krad/mixer/types.h>
 #include "jack.h"
 #include "error.h"
 
@@ -152,9 +153,6 @@ static int jack_process(kr_adapter *adapter) {
       path_process(path->adapter_path);
     }
   }
-  while ((path = kr_pool_iterate_active(jack->path_pool, &i))) {
-    printk("active path %p rdy: %d type: %d in: %d out: %d", path, path->ready, path->adapter_path->info->type, path->in, path->out);
-  }
   return 0;
 }
 
@@ -237,6 +235,10 @@ static int path_register(kr_adapter_path *path) {
 
     jack_path->out = 1;
 
+  }
+  if (info->channels < 1 || info->channels > KR_MXR_MAX_CHANNELS) {
+    printke("Jack: %d channels not supported", info->channels);
+    return -1;
   }
   len = jack_client_name_size();
   if (sizeof(name) < len) len = sizeof(name);
