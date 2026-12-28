@@ -65,6 +65,29 @@ static kr_codec mkv_codec_to_kr_codec(char *str, uint64_t sz) {
   return codec;
 }
 
+/* Unpacks an element id and size without reading past the end of the buffer.
+ * Returns 1 if the element is not all in the buffer yet, and -1 if it isn't
+ * valid. Segments and clusters are entered, so only their id and size have to
+ * be there. */
+static int next_element(kr_mkv_demuxer *mkv, uint32_t *id, uint64_t *size) {
+  size_t left;
+  int id_len;
+  int size_len;
+  if (mkv->e->pos >= mkv->e->len) return 1;
+  left = mkv->e->len - mkv->e->pos;
+  if (mkv->e->buf[0] < 0x10) return -1;
+  id_len = __builtin_clz(mkv->e->buf[0]) - 23;
+  if (left <= id_len) return 1;
+  if (mkv->e->buf[id_len] == 0) return -1;
+  size_len = __builtin_clz(mkv->e->buf[id_len]) - 23;
+  if (size_len == 7) return -1; /* kr_ebml2_unpack_id can't read these */
+  if (left < id_len + size_len) return 1;
+  if (kr_ebml2_unpack_id(mkv->e, id, size) < 0) return -1;
+  if (*id == MKV_SEGMENT || *id == MKV_CLUSTER) return 0;
+  if (*size > mkv->e->len - mkv->e->pos) return 1;
+  return 0;
+}
+
 static ssize_t check_ebml_header(kr_mkv_demuxer *d) {
   char doctype[64];
   uint32_t version;
@@ -96,7 +119,8 @@ static int parse_segment_info(kr_mkv_demuxer *mkv, uint64_t max_pos) {
       /*printk("Got to end of segment info");*/
       break;
     }
-    ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+    ret = next_element(mkv, &id, &size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Read error..");
       return -1;
@@ -154,7 +178,8 @@ static int parse_track(kr_mkv_demuxer *mkv, uint64_t max_pos) {
       /*printk("Got to end of track info");*/
       break;
     }
-    ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+    ret = next_element(mkv, &id, &size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Read error..");
       return -1;
@@ -240,7 +265,8 @@ static int parse_tracks(kr_mkv_demuxer *mkv, uint64_t max_pos) {
       /*printk("Got to end of tracks info");*/
       break;
     }
-    ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+    ret = next_element(mkv, &id, &size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Read error...");
       return -1;
@@ -264,6 +290,7 @@ static int parse_tracks(kr_mkv_demuxer *mkv, uint64_t max_pos) {
     }
     /*printk("Got Track!");*/
     ret = parse_track(mkv, mkv->e->pos + size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Track parse error...");
       return -1;
@@ -280,7 +307,8 @@ static int parse_headers(kr_mkv_demuxer *mkv) {
   uint64_t size;
   seen_tracks_info = 0;
   seen_segment_info = 0;
-  ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+  ret = next_element(mkv, &id, &size);
+  if (ret > 0) return ret;
   if (ret < 0) {
     printke("Segment header Read error...");
     return -1;
@@ -291,7 +319,8 @@ static int parse_headers(kr_mkv_demuxer *mkv) {
   }
   /*printk("Got Segment");*/
   while (!seen_segment_info || !seen_tracks_info) {
-    ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+    ret = next_element(mkv, &id, &size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Header Read error..");
       return -1;
@@ -300,18 +329,16 @@ static int parse_headers(kr_mkv_demuxer *mkv) {
       case MKV_TRACKS:
         //mkv->tracks_info_data = mkv->e->bufstart + mkv->e->pos;
         //mkv->tracks_info_data_size = size;
-        if (parse_tracks(mkv, mkv->e->pos + size) < 0) {
-          return -1;
-        }
+        ret = parse_tracks(mkv, mkv->e->pos + size);
+        if (ret) return ret;
         seen_tracks_info = 1;
         break;
       case MKV_SEGMENT_INFO:
         //mkv->segment_info_data = mkv->e->bufstart + mkv->e->pos;
         //mkv->segment_info_data_size = size;
         /*printk("Got Segment Info: %"PRIu64" bytes", size);*/
-        if (parse_segment_info(mkv, mkv->e->pos + size) < 0) {
-          return -1;
-        }
+        ret = parse_segment_info(mkv, mkv->e->pos + size);
+        if (ret) return ret;
         seen_segment_info = 1;
         break;
       default:
@@ -422,6 +449,10 @@ static int parse_simpleblock(kr_mkv_demuxer *mkv, uint32_t len,
   if (track != NULL) {
     *track = (byte - 0x80);
   }
+  if (*track >= KR_MKV_DEMUXER_NTRACKS) {
+    printke("Bad track number in block: %u", *track);
+    return -1;
+  }
   kr_ebml2_unpack_int16(mkv->e, &block_timecode, 2);
   mkv->track_tc[*track] = mkv->cluster_tc + block_timecode;
   /*printk("Timecode is: %6.3f", (mkv->cluster_tc + (int64_t)block_timecode) / 1000.0);*/
@@ -446,7 +477,8 @@ int read_packet(kr_mkv_demuxer *mkv, uint32_t *track, uint64_t *timecode,
     id = 0;
     size = 0;
     /*printk("loop");*/
-    ret = kr_ebml2_unpack_id(mkv->e, &id, &size);
+    ret = next_element(mkv, &id, &size);
+    if (ret > 0) return ret;
     if (ret < 0) {
       printke("Read packet error.. %d", ret);
       return -1;
@@ -469,13 +501,15 @@ int read_packet(kr_mkv_demuxer *mkv, uint32_t *track, uint64_t *timecode,
         kr_ebml2_unpack_uint64(mkv->e, &mkv->cluster_tc, size);
         break;
       case MKV_SIMPLEBLOCK:
-        size = parse_simpleblock(mkv, size, track, timecode, flags);
+        if (size < 4) return -1;
+        ret = parse_simpleblock(mkv, size, track, timecode, flags);
+        if (ret < 0) return -1;
         *buffer = mkv->e->buf;
-        *sz = size;
+        *sz = ret;
         /*printk("done with that simpleblock, its payload is %zu", *sz);*/
         //kr_ebml2_unpack_data(mkv->e, buffer, size - 4);
         kr_ebml2_advance(mkv->e, *sz);
-        return *sz;
+        return 0;
       default:
         printke("Err! Unknown element: %"PRIu64" bytes", size);
         return -1;
@@ -510,6 +544,7 @@ ssize_t kr_mkv_start(kr_mkv_demuxer *d, kr_mkv_header *h, uint8_t *buf,
   if (ret) return -2;
   pos = kr_ebml_position(d->e);
   ret = parse_headers(d);
+  if (ret > 0) return 0;
   if (ret) return -3;
   pos = kr_ebml_position(d->e);
   *h = d->header;
@@ -526,12 +561,13 @@ ssize_t kr_mkv_demux(kr_mkv_demuxer *d, kr_mkv_block *b, uint8_t *buf,
   /*printk("demux a block");*/
   kr_ebml2_set_buffer(d->e, buf, sz);
   ret = read_packet(d, &b->track, &b->tc, &b->flags, &b->buf, &b->sz);
+  if (ret > 0) return 0;
+  if (ret < 0) return -3;
   if (b->flags & KR_MKV_KEYFRAME) {
     b->keyframe = 1;
   } else {
     b->keyframe = 0;
   }
-  if (ret < 0) return -3;
   pos = kr_ebml_position(d->e);
   return pos;
 }

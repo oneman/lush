@@ -105,6 +105,11 @@ int kr_vorbis_encode(kr_vorbis_encoder *ve, kr_coded_audio *out, kr_audio *in) {
     printke("Vorbis Encoder: vorbis_analysis_blockout");
     return -1;
   }
+  if (ve->bo_ret == 0) {
+    /* No block is ready until the encoder has been given more samples */
+    out->len = 0;
+    return 0;
+  }
   ret = vorbis_analysis(&ve->vblock, &op);
   if (ret < 0) {
     printke("Vorbis Encoder: vorbis_analysis");
