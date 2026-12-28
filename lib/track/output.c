@@ -107,7 +107,10 @@ static int create_recording(kr_studio_path *path) {
   if (!fs) printke("Recording: could not get file set");
   sz = 32 * 1000 * 1000;
   o->file = kr_file2_create(fs, info->record.name, info->record.len, sz);
-  if (!o->file) printke("Recording: could not create file");
+  if (!o->file) {
+    printke("Recording: could not create file");
+    o->file_failed = 1;
+  }
   return 0;
 }
 
@@ -178,6 +181,7 @@ int studio_output_write(kr_studio_path *path) {
   kr_mux_output *o;
   int len;
   int ret;
+  ssize_t wrote;
   uint8_t buf[256];
   kr_output_type type;
   type = path->info.output.type;
@@ -185,13 +189,25 @@ int studio_output_write(kr_studio_path *path) {
     ret = kr_xfer_data(path->output.xfer);
     return ret;
   }
+  if (type == KR_STUDIO_RECORD && !path->output.file
+   && !path->output.file_failed) {
+    /* The file is still being created, leave the data in the mux until then */
+    return 0;
+  }
   o = path->output.mux_output;
   for (;;) {
     len = kr_mux_read(o, buf, sizeof(buf));
     if (len < 1) break;
     if (type == KR_STUDIO_RECORD) {
-      kr_file2_append(path->output.file, buf, len);
-      path->output.file_pos += len;
+      if (path->output.file_failed) continue;
+      wrote = kr_file2_append(path->output.file, buf, len);
+      if (wrote > 0) path->output.file_pos += wrote;
+      if (wrote != len) {
+        printke("Recording: write failed, stopped after %zu bytes",
+         path->output.file_pos);
+        path->output.file_failed = 1;
+        continue;
+      }
       printkd("Recording: wrote %d bytes, total %zu", len,
        path->output.file_pos);
     }
@@ -250,6 +266,7 @@ int studio_output_create(kr_studio_path *path, kr_studio_path *mux) {
   o->mux_path = mux;
   o->xfer = NULL;
   o->file_pos = 0;
+  o->file_failed = 0;
   ret = -1;
   if (kr_mux_output_sizeof() > sizeof(o->mem)) {
     printke("Output: sizing fatal error %zu vs %zu",

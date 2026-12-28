@@ -83,16 +83,41 @@ static int gen_track_uid(int track) {
   return rval;
 }
 
+/* Vorbis and Theora headers are preceded by how many there are, less one, and
+ * the Xiph laced size of each but the last. */
+static size_t lace_codec_header(uint8_t *lace, size_t max, mkv_track *track) {
+  int i;
+  size_t n;
+  size_t sz;
+  if (track->info.type == KR_TRACK_CODED_AUDIO) {
+    if (track->codec.audio != KR_AUDIO_CODEC_VORBIS) return 0;
+  } else if (track->codec.video != KR_VIDEO_CODEC_THEORA) return 0;
+  if (track->codec_header.len < 1) return 0;
+  n = 0;
+  lace[n++] = track->codec_header.len - 1;
+  for (i = 0; i < track->codec_header.len - 1; i++) {
+    sz = track->codec_header.data[i].sz;
+    if (n + sz / 255 + 1 > max) return 0;
+    for (; sz >= 255; sz -= 255) lace[n++] = 255;
+    lace[n++] = sz;
+  }
+  return n;
+}
+
 static void pack_codec_header(kr_mkv_muxer *m, mkv_track *track) {
   int i;
   size_t codec_data_sz;
-  codec_data_sz = 0;
+  size_t lace_sz;
+  uint8_t lace[256];
+  lace_sz = lace_codec_header(lace, sizeof(lace), track);
+  codec_data_sz = lace_sz;
   for (i = 0; i < track->codec_header.len; i++) {
     codec_data_sz += track->codec_header.data[i].sz;
   }
   if (codec_data_sz > 0) {
     kr_ebml_pack_element(&m->ebml, MKV_CODECDATA);
     kr_ebml_pack_data_size(&m->ebml, codec_data_sz);
+    if (lace_sz > 0) kr_ebml_pack(&m->ebml, lace, lace_sz);
     for (i = 0; i < track->codec_header.len; i++) {
       kr_ebml_pack(&m->ebml, track->codec_header.data[i].buf,
        track->codec_header.data[i].sz);
