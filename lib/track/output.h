@@ -10,6 +10,7 @@ typedef struct {
     kr_file2 *file;
   };
   size_t file_pos;
+  int file_failed;
   kr_mux *mux;
   kr_mux_output *mux_output;
   kr_amem(mem, 512)

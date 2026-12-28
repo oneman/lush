@@ -236,9 +236,13 @@ static int encode_process(kr_studio_path *path) {
           memset(&coded_audio, 0, sizeof(coded_audio));
           coded_audio.sz = kr_pool_slice_size(e->coded);
           coded_audio.data = kr_pool_slice(e->coded);
-          if (!coded_audio.data) exit(1);
+          if (!coded_audio.data) {
+            printke("Encoder: Failed to slice coded audio");
+            return -1;
+          }
           ret = kr_vorbis_encode(e->vorbis, &coded_audio, NULL);
         }
+        if (ret < 0) printke("Encode: vorbis ret %d", ret);
         kr_vorbis_encoder_get_info(e->vorbis, &info->audio.vorbis);
         kr_pool_release(e->coded, coded_audio.data);
         return 1;
@@ -477,6 +481,8 @@ int studio_encode_create(kr_studio_path *path) {
       pool_setup.size = info->audio.opus.channels * 1024;
       break;
     case KR_AUDIO_CODEC_VORBIS:
+      track_info.audio.sample_rate = info->audio.vorbis.sample_rate;
+      track_info.audio.channels = info->audio.vorbis.channels;
       enc_setup.vorbis.info = info->audio.vorbis;
       enc_setup.vorbis.mem = e->mem;
       if (sizeof(e->mem) < kr_vorbis_encoder_sizeof()) {

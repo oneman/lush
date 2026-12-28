@@ -137,51 +137,52 @@ static int demux_read_ogg(studio_demux *d, uint8_t *buf, size_t sz) {
 }
 
 static int demux_read_mkv(studio_demux *d, uint8_t *buf, size_t sz) {
-  int ret;
+  ssize_t ret;
   size_t read;
   kr_track_block tblock;
   kr_mkv_block mblock;
-  kr_track_head *wr;
   if (d->buffer_len + sz > sizeof(d->buffer)) return -1;
   memcpy(d->buffer + d->buffer_len, buf, sz);
   d->buffer_len += sz;
-  memset(&tblock, 0, sizeof(tblock));
-  memset(&mblock, 0, sizeof(mblock));
-  ret = kr_mkv_demux(d->mkv, &mblock, d->buffer, d->buffer_len);
-  if (ret < 0) {
-    printke("mkv demux ret: %d", ret);
-    return -2;
-  }
-  if (ret == 0) return 0;
-  if (ret > d->buffer_len) {
-    printk("not whole pkt in buffer %d vs %zu", ret, d->buffer_len);
-    return 0;
-  }
-  read = ret;
-  tblock.data = kr_pool_slice(d->coded);
-  tblock.user = tblock.data;
-  if (!tblock.data) {
-    printke("Demux: pool slice failed!");
-    return -3;
-  }
-  memcpy(tblock.data, mblock.buf, mblock.sz);
-  if (mblock.keyframe) tblock.sync = 1;
-  tblock.len = mblock.sz;
-  tblock.coded_audio.tc = mblock.tc;
-  tblock.coded_audio.data = tblock.data;
-  tblock.coded_audio.len = tblock.len;
-  tblock.type = KR_CODEC_BLOCK_AUDIO;
-  if (mblock.track >= KR_DEMUXER_NTRACKS) return -4;
-  wr = d->output.head[0];
-  ret = kr_track_write(wr, &tblock);
-  if (ret != 0) {
-    printke("Demux: track write fail! %d", ret);
-    kr_pool_release(d->coded, tblock.data);
-    return -5;
+  read = 0;
+  while (read < d->buffer_len) {
+    memset(&tblock, 0, sizeof(tblock));
+    memset(&mblock, 0, sizeof(mblock));
+    ret = kr_mkv_demux(d->mkv, &mblock, d->buffer + read,
+     d->buffer_len - read);
+    if (ret < 0) {
+      printke("mkv demux ret: %zd", ret);
+      return -2;
+    }
+    if (ret == 0) break;
+    read += ret;
+    if (mblock.sz > kr_pool_slice_size(d->coded)) {
+      printke("Demux: mkv block of %zu bytes is too big", mblock.sz);
+      return -3;
+    }
+    tblock.data = kr_pool_slice(d->coded);
+    tblock.user = tblock.data;
+    if (!tblock.data) {
+      printke("Demux: pool slice failed!");
+      return -3;
+    }
+    memcpy(tblock.data, mblock.buf, mblock.sz);
+    if (mblock.keyframe) tblock.sync = 1;
+    tblock.len = mblock.sz;
+    tblock.coded_audio.tc = mblock.tc;
+    tblock.coded_audio.data = tblock.data;
+    tblock.coded_audio.len = tblock.len;
+    tblock.type = KR_CODEC_BLOCK_AUDIO;
+    ret = kr_track_write(d->output.head[0], &tblock);
+    if (ret != 0) {
+      printke("Demux: track write fail! %zd", ret);
+      kr_pool_release(d->coded, tblock.data);
+      return -5;
+    }
   }
   d->buffer_len -= read;
   memmove(d->buffer, d->buffer + read, d->buffer_len);
-  return ret;
+  return 0;
 }
 
 static int demux_read_ts(studio_demux *d, uint8_t *buf, size_t sz) {
@@ -565,8 +566,12 @@ static int demux_probe_mkv(kr_studio_path *path, uint8_t *buf, size_t len) {
       header.ntracks);
     return -3;
   }
+  if (header.track[0].codec.type != KR_CODEC_AUDIO) {
+    printke("Demux: MKV track is not audio, only audio supported atm");
+    return -4;
+  }
   d->buffer_len = len - ret;
-  if (d->buffer_len > sizeof(d->buffer)) exit(1);
+  if (d->buffer_len > sizeof(d->buffer)) return -5;
   memcpy(d->buffer, buf + ret, d->buffer_len);
   header.track[0].type = KR_TRACK_CODED_AUDIO;
   ret = setup_output_tracks(path, header.track,

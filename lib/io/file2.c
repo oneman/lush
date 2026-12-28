@@ -148,7 +148,7 @@ int kr_file2_close(kr_file2 *file) {
 }
 
 int kr_file2_truncate(kr_file2 *file, size_t sz) {
-  if (!file || !sz) return -1;
+  if (!file) return -1;
   if (file->fd < 0) return -1;
   if (file->info.access_mode == KR_FILE_ACCESS_ONLY) return -2;
   return ftruncate(file->fd, sz);
@@ -165,17 +165,32 @@ int kr_file2_wrote(kr_file2 *file, size_t sz) {
 
 ssize_t kr_file2_append(kr_file2 *file, uint8_t *data, size_t sz) {
   size_t len;
+  ssize_t ret;
   uint8_t *buf;
   if (!file || !data || !sz) return -1;
   if (file->fd < 0) return -1;
   if (file->info.access_mode == KR_FILE_ACCESS_ONLY) return -2;
-  buf = kr_file2_get_data(file);
-  len = sz;
-  if (file->info.wrote + len > file->info.sz) {
+  len = 0;
+  if (file->info.wrote < file->info.sz) {
     len = file->info.sz - file->info.wrote;
+    if (len > sz) len = sz;
+    buf = kr_file2_get_data(file);
+    memcpy(buf + file->info.wrote, data, len);
+    kr_file2_wrote(file, len);
   }
-  memcpy(buf + file->info.wrote, data, len);
-  kr_file2_wrote(file, len);
+  /* The mapping can't move while other threads may be reading it, so whatever
+   * doesn't fit in it is written straight to the file. */
+  while (len < sz) {
+    ret = pwrite(file->fd, data + len, sz - len, file->info.wrote);
+    if (ret < 0 && errno == EINTR) continue;
+    if (ret < 1) {
+      printke("File: error appending to %s - %s", file->info.path,
+       strerror(errno));
+      break;
+    }
+    file->info.wrote += ret;
+    len += ret;
+  }
   return len;
 }
 
